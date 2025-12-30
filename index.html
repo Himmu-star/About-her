@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Dearest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --deep-purple: #7209b7;
+            --glow-red: #ff002b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a001a 0%, #000 100%);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Floating Hearts Background */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 3D Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.2);
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: absolute; /* Keep cards centered on top of each other */
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px var(--primary-pink), 0 0 20px var(--deep-purple);
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 12px 20px;
+            color: white;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 15px rgba(255, 77, 109, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary-pink), var(--deep-purple));
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(114, 9, 183, 0.4);
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 25px var(--primary-pink);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 3D Flip Animation */
+        .flip-out {
+            transform: rotateY(-90deg) scale(0.8);
+            opacity: 0;
+        }
+
+        .flip-in {
+            animation: flipIn 0.6s forwards;
+        }
+
+        @keyframes flipIn {
+            from { transform: rotateY(90deg) scale(0.8); opacity: 0; }
+            to { transform: rotateY(0deg) scale(1); opacity: 1; }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary-pink), var(--deep-purple));
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--primary-pink);
+        }
+
+        .reveal-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: rgba(255, 77, 109, 0.15);
+            border: 1px dashed var(--primary-pink);
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="heart-bg" id="heartContainer"></div>
+
+    <!-- Lock Screen -->
+    <div id="lockScreen" class="glass-card">
+        <h1 class="text-4xl mb-6 glow-text">Locked with Love</h1>
+        <p class="mb-6 text-pink-200">Enter the secret word to enter her world.</p>
+        <input type="password" id="secretInput" class="input-field" placeholder="Secret Word...">
+        <p id="lockError" class="text-red-400 text-sm mt-2 opacity-0">Incorrect, try again my love.</p>
+        <button onclick="checkLock()" class="btn">Unlock Heart</button>
+    </div>
+
+    <!-- Quiz Content -->
+    <div id="quizScreen" class="glass-card hidden">
+        <div class="flex justify-between items-center mb-2 text-sm text-pink-200 uppercase tracking-widest">
+            <span id="questionCounter">Loading...</span>
+            <span id="percentage">0%</span>
+        </div>
+        <div class="progress-bar">
+            <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="questionContainer">
+            <h2 id="questionText" class="text-xl mb-6 font-semibold min-h-[60px]">Loading...</h2>
+            <input type="text" id="answerInput" class="input-field" placeholder="Think of her...">
+            
+            <div id="revealBox" class="reveal-box">
+                <p class="text-xs uppercase text-pink-300 mb-1">Answer Revealed:</p>
+                <p id="revealedAnswer" class="font-bold text-lg text-white"></p>
+            </div>
+
+            <button id="actionBtn" onclick="handleAction()" class="btn w-full mt-8">Check Answer</button>
+        </div>
+    </div>
+
+    <!-- Completion Screen -->
+    <div id="finalScreen" class="glass-card hidden">
+        <h1 class="text-5xl mb-4 glow-text">You Know Her Best!</h1>
+        <p class="text-pink-100 italic">"Love is when the other person's happiness is more important than your own."</p>
+        <div class="mt-8 text-6xl">❤️</div>
+        <button onclick="location.reload()" class="btn mt-8">Replay</button>
+    </div>
+
+    <script>
+        // UPDATED QUESTIONS ARRAY (Fixed Syntax Error)
+        const questions = [
+            { q: "What is her full name?", a: "Rupali Kumari" },
+            { q: "What is her Birth Date?", a: "12 November 2005" },
+            { q: "What is her Hair Colour?", a: "Brown" },
+            { q: "What is her Eye Colour?", a: "Brown" },
+            { q: "What is her favourite food?", a: "Kathal ka sabji" },            
+            { q: "Where is her favourite animal?", a: "Cow" },
+            { q: "Who is her first crush?", a: "Himanshu" },
+            { q: "What is her favourite fruit?", a: "Aam, Litchi, Tarbuj" },
+            { q: "What is her favourite vegetable?", a: "Kathal. Kerala (Mainly)" },
+            { q: "What is her favourite drink?", a: "Sprite" },
+            { q: "What is her favourite snacks?", a: "Takatak" },
+            { q: "What is her favorite icecream flavour?", a: "Kacha Mango" },
+            { q: "What is her favourite chocolate?", a: "Dark Fantasy" },            
+            { q: "Where is her favourite place for future?", a: "Kedarnath, Prem Mandir, Kashmir" },
+            { q: "What is her favorite flower?", a: "Dark Red Rose" },
+            { q: "What is her favourite song?", a: "Salaam Aaya" },
+            { q: "Who is her favourite singer?", a: "Shreya Ghoshal" },
+            { q: "What is her favourite movie?", a: "Sanam Teri Kasam" },
+            { q: "Who is her favourite actor?", a: "Salman khan" },
+            { q: "Who is her favourite actress?", a: "Shree Devi" },
+            { q: "Who is her favourite god?", a: "Shankar Ji" },            
+            { q: "What is her favourite festival?", a: "Chhath" },
+            { q: "What is her favorite accessories?", a: "Churi" },
+            { q: "What is her favourite fastfood?", a: "Golgappa" },
+            { q: "What is her favourite season?", a: "Winter" },
+            { q: "What is her anniversary date?", a: "23 December 2022" },
+            { q: "When was her first date?", a: "2 August 2023" },
+            { q: "What is her 10th board marks?", a: "408" },
+            { q: "Who is her girl bestfriend?", a: "Nisha" },
+            { q: "What is her father's name?", a: "Vivekanand Yadav" },            
+            { q: "What is her mother's name?", a: "Reena Devi" }
+        ];
+
+        let quizQuestions = [];
+        let currentStep = 0;
+        let isRevealed = false;
+
+        function shuffleQuestions(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function createHeart() {
+            const container = document.getElementById('heartContainer');
+            if(!container) return;
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'absolute';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '110vh';
+            heart.style.opacity = Math.random() * 0.5 + 0.2;
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.transition = `transform ${Math.random() * 5 + 5}s linear, opacity 2s`;
+            container.appendChild(heart);
+
+            setTimeout(() => {
+                heart.style.transform = `translateY(-120vh) rotate(${Math.random() * 360}deg)`;
+            }, 100);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 10000);
+        }
+        setInterval(createHeart, 400);
+
+        function checkLock() {
+            const val = document.getElementById('secretInput').value;
+            const error = document.getElementById('lockError');
+            if (val === "RuHi") {
+                quizQuestions = shuffleQuestions(questions);
+                transitionScreen('lockScreen', 'quizScreen');
+                loadQuestion();
+            } else {
+                error.style.opacity = '1';
+                const lockCard = document.getElementById('lockScreen');
+                lockCard.style.transform = 'translateX(10px)';
+                setTimeout(() => lockCard.style.transform = 'translateX(0)', 100);
+            }
+        }
+
+        function loadQuestion() {
+            const q = quizQuestions[currentStep];
+            document.getElementById('questionText').innerText = q.q;
+            document.getElementById('questionCounter').innerText = `Question ${currentStep + 1} of ${quizQuestions.length}`;
+            document.getElementById('answerInput').value = "";
+            document.getElementById('revealBox').style.display = 'none';
+            document.getElementById('actionBtn').innerText = "Reveal Answer";
+            
+            const progress = (currentStep / quizQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + "%";
+            document.getElementById('percentage').innerText = Math.round(progress) + "%";
+            
+            isRevealed = false;
+        }
+
+        function handleAction() {
+            if (!isRevealed) {
+                const q = quizQuestions[currentStep];
+                const revealBox = document.getElementById('revealBox');
+                const revealedAnswer = document.getElementById('revealedAnswer');
+                
+                revealedAnswer.innerText = q.a;
+                revealBox.style.display = 'block';
+                document.getElementById('actionBtn').innerText = "Next Question";
+                isRevealed = true;
+            } else {
+                if (currentStep < quizQuestions.length - 1) {
+                    const card = document.getElementById('quizScreen');
+                    card.classList.add('flip-out');
+                    
+                    setTimeout(() => {
+                        currentStep++;
+                        loadQuestion();
+                        card.classList.remove('flip-out');
+                        card.classList.add('flip-in');
+                        setTimeout(() => card.classList.remove('flip-in'), 600);
+                    }, 300);
+                } else {
+                    document.getElementById('progressFill').style.width = "100%";
+                    document.getElementById('percentage').innerText = "100%";
+                    setTimeout(() => transitionScreen('quizScreen', 'finalScreen'), 500);
+                }
+            }
+        }
+
+        function transitionScreen(hideId, showId) {
+            const hideEl = document.getElementById(hideId);
+            const showEl = document.getElementById(showId);
+            
+            hideEl.classList.add('flip-out');
+            setTimeout(() => {
+                hideEl.classList.add('hidden');
+                showEl.classList.remove('hidden');
+                showEl.classList.add('flip-in');
+                setTimeout(() => showEl.classList.remove('flip-in'), 600);
+            }, 600);
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (!document.getElementById('lockScreen').classList.contains('hidden')) {
+                    checkLock();
+                } else if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+                    handleAction();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
